@@ -29,7 +29,7 @@ def get_hold(hold_id: str = Path(max_length=100), user_id: str = Depends(current
     return hold_service.get_hold(user_id, hold_id)
 
 
-@router.post("/holds/{hold_id}/checkout", responses=errors(400, 401, 501))
+@router.post("/holds/{hold_id}/checkout", status_code=202,responses=errors(400, 401, 501))
 def checkout(hold_id: str = Path(max_length=100), user_id: str = Depends(current_user_id)):
     # Planned for the Stripe integration milestone (async payment worker).
     raise NotImplementedYet("Checkout is not implemented yet")
