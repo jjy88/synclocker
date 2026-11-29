@@ -8,6 +8,7 @@ from fastapi.openapi.utils import get_openapi
 from fastapi.responses import JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 
+from app import config, worker
 from app.api import auth, holds, reservations, sessions
 from app.db import pool
 from app.errors import DomainError
@@ -19,7 +20,11 @@ logger = logging.getLogger("synclocker")
 async def lifespan(app: FastAPI):
     pool.open()
     pool.wait()
+    if config.PAYMENT_WORKER_ENABLED:
+        worker.start()
     yield
+    if config.PAYMENT_WORKER_ENABLED:
+        worker.stop()
     pool.close()
 
 

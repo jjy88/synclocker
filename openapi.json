@@ -22,6 +22,43 @@
         "title": "AvailabilityResponse",
         "type": "object"
       },
+      "CheckoutRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "payment_token": {
+            "default": "tok_ok",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Payment Token",
+            "type": "string"
+          }
+        },
+        "title": "CheckoutRequest",
+        "type": "object"
+      },
+      "CheckoutResponse": {
+        "properties": {
+          "hold_id": {
+            "title": "Hold Id",
+            "type": "string"
+          },
+          "payment_status": {
+            "enum": [
+              "PENDING",
+              "SUCCEEDED",
+              "FAILED"
+            ],
+            "title": "Payment Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "hold_id",
+          "payment_status"
+        ],
+        "title": "CheckoutResponse",
+        "type": "object"
+      },
       "ErrorBody": {
         "properties": {
           "code": {
@@ -85,6 +122,22 @@
           "locker_id": {
             "title": "Locker Id",
             "type": "string"
+          },
+          "payment_status": {
+            "anyOf": [
+              {
+                "enum": [
+                  "PENDING",
+                  "SUCCEEDED",
+                  "FAILED"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Payment Status"
           },
           "status": {
             "enum": [
@@ -502,11 +555,30 @@
             }
           }
         ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/CheckoutRequest"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Body"
+              }
+            }
+          }
+        },
         "responses": {
           "202": {
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "$ref": "#/components/schemas/CheckoutResponse"
+                }
               }
             },
             "description": "Successful Response"
@@ -531,7 +603,7 @@
             },
             "description": "Missing, invalid, or expired token"
           },
-          "501": {
+          "403": {
             "content": {
               "application/json": {
                 "schema": {
@@ -539,7 +611,27 @@
                 }
               }
             },
-            "description": "Not implemented yet"
+            "description": "The resource belongs to another user"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Resource not found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
           }
         },
         "security": [

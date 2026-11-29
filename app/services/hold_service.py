@@ -5,6 +5,7 @@ from app.ids import new_id
 from app.repositories import holds as holds_repo
 from app.repositories import idempotency as idem_repo
 from app.repositories import lockers as lockers_repo
+from app.repositories import payments as payments_repo
 from app.repositories import sessions as sessions_repo
 
 
@@ -51,10 +52,14 @@ def create_hold(user_id: str, session_id: str, size: str, idempotency_key: str) 
 def get_hold(user_id: str, hold_id: str) -> dict:
     with pool.connection() as conn:
         row = holds_repo.get(conn, hold_id)
+        payment = payments_repo.get_by_hold(conn, hold_id)
     if row is None:
         raise NotFound("Hold not found")
     # Authorization is enforced here in the service layer: a user may only see their own holds.
     if row["user_id"] != user_id:
         raise Forbidden()
     status = "EXPIRED" if row["status"] == "HELD" and row["overdue"] else row["status"]
-    return _hold_body(row, status)
+    body = _hold_body(row, status)
+    if payment is not None:
+        body["payment_status"] = payment["status"]
+    return body

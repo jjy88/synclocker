@@ -67,6 +67,9 @@ class HoldResponse(BaseModel):
     locker_id: str
     status: Literal["HELD", "EXPIRED", "CONVERTED", "RELEASED"]
     expires_at: datetime
+    # Added after v0.1 as an OPTIONAL response field, so old clients keep working (backward compatible).
+    # Null until the hold has been checked out.
+    payment_status: Literal["PENDING", "SUCCEEDED", "FAILED"] | None = None
 
 
 class ReservationOut(BaseModel):
@@ -75,3 +78,14 @@ class ReservationOut(BaseModel):
     locker_id: str
     status: Literal["CONFIRMED", "CANCELLED"]
     created_at: datetime
+
+
+class CheckoutRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    # A test token for the mock payment provider: tok_ok, tok_declined or tok_flaky.
+    payment_token: str = Field(default="tok_ok", min_length=1, max_length=100)
+
+
+class CheckoutResponse(BaseModel):
+    hold_id: str
+    payment_status: Literal["PENDING", "SUCCEEDED", "FAILED"]
