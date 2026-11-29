@@ -41,6 +41,11 @@
   <div class="muted">Click Create hold twice with the same key: the second call returns the same hold, not a new one.</div>
   <input id="holdId" placeholder="hold id">
   <button onclick="getHold()">Get hold</button>
+  <div class="muted">Pay for the hold. The test token decides what the mock payment provider does.</div>
+  <select id="payToken">
+    <option>tok_ok</option><option>tok_declined</option><option>tok_flaky</option>
+  </select>
+  <button onclick="checkout()">Checkout</button>
 </fieldset>
 
 <fieldset>
@@ -83,6 +88,9 @@ async function createHold() {
   if (r.status === 201) document.getElementById('holdId').value = r.data.hold_id;
 }
 async function getHold() { await call('GET', '/holds/' + encodeURIComponent(val('holdId'))); }
+async function checkout() {
+  await call('POST', '/holds/' + encodeURIComponent(val('holdId')) + '/checkout', { payment_token: val('payToken') });
+}
 async function myReservations() { await call('GET', '/me/reservations'); }
 </script>
 </body>
