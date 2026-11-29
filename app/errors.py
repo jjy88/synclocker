@@ -49,3 +49,9 @@ class NotImplementedYet(DomainError):
     status_code = 501
     code = "NOT_IMPLEMENTED"
     default_message = "This operation is not implemented yet"
+
+
+class HoldNotActive(DomainError):
+    status_code = 409
+    code = "HOLD_NOT_ACTIVE"
+    default_message = "This hold has expired or was already used"
