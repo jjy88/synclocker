@@ -1,8 +1,12 @@
+import os
 import uuid
 
 import psycopg
 import pytest
 from fastapi.testclient import TestClient
+
+# Tests drive the payment worker by hand (process_next_due), so the background thread stays off.
+os.environ.setdefault("PAYMENT_WORKER_ENABLED", "false")
 
 from app import config, migrate
 from app.main import app
@@ -13,6 +17,9 @@ def client():
     migrate.run()
     with TestClient(app) as c:  # runs the lifespan, which opens the connection pool
         yield c
+    # Tests leave unprocessed PENDING payments behind. Remove them, so a real worker started
+    # later does not charge them.
+    db_execute("DELETE FROM payments WHERE status = 'PENDING'")
 
 
 def db_execute(sql: str, params=()):

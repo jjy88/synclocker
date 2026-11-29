@@ -11,8 +11,9 @@ def test_hold_success_response_shape(client, user):
     r = hold(client, user, w["session_id"])
     assert r.status_code == 201
     body = r.json()
-    assert set(body) == {"hold_id", "locker_id", "status", "expires_at"}
+    assert set(body) == {"hold_id", "locker_id", "status", "expires_at", "payment_status"}
     assert body["status"] == "HELD"
+    assert body["payment_status"] is None  # not checked out yet
 
 
 def test_second_user_gets_409_when_locker_taken(client, user, make_another_user):
@@ -93,10 +94,6 @@ def test_list_sessions(client):
     r = client.get(f"/locations/{w['location_id']}/sessions")
     assert r.status_code == 200 and r.json()[0]["session_id"] == w["session_id"]
     assert client.get("/locations/nope/sessions").status_code == 404
-
-
-def test_checkout_is_not_implemented_yet(client, user):
-    assert client.post("/holds/hld_x/checkout", headers=user["headers"]).status_code == 501
 
 
 def test_concurrent_holds_never_double_book(client, make_another_user):
