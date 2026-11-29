@@ -18,3 +18,11 @@ def cancel(conn, reservation_id: str) -> None:
         "UPDATE reservations SET status = 'CANCELLED' WHERE id = %s AND status = 'CONFIRMED'",
         (reservation_id,),
     )
+
+
+def insert(conn, reservation_id: str, session_id: str, locker_id: str, hold_id: str, user_id: str) -> None:
+    conn.execute(
+        "INSERT INTO reservations (id, session_id, locker_id, hold_id, user_id, status) "
+        "VALUES (%s, %s, %s, %s, %s, 'CONFIRMED')",
+        (reservation_id, session_id, locker_id, hold_id, user_id),
+    )
