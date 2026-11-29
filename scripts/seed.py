@@ -13,7 +13,7 @@ def seed() -> None:
         conn.execute(
             "INSERT INTO rental_sessions (id, location_id, name, starts_at, ends_at, price_cents) VALUES "
             "('ses_demo_day', 'loc_demo', 'Full day', now() + interval '1 day', now() + interval '2 days', 1500), "
-            "('ses_demo_half', 'loc_demo', 'Half day', now() + interval '1 day', now() + interval '1 day 4 hours', 900) "
+            "('ses_demo_half', 'loc_demo', 'Half day', now() + interval '3 day', now() + interval '3 day 4 hours', 900) "
             "ON CONFLICT DO NOTHING"
         )
         conn.execute(
