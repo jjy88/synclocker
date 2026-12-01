@@ -55,3 +55,9 @@ class HoldNotActive(DomainError):
     status_code = 409
     code = "HOLD_NOT_ACTIVE"
     default_message = "This hold has expired or was already used"
+
+
+class NotReady(DomainError):
+    status_code = 503
+    code = "NOT_READY"
+    default_message = "The service cannot reach its database"

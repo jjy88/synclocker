@@ -7,6 +7,7 @@ _DESCRIPTIONS = {
     404: "Resource not found",
     409: "Conflict",
     501: "Not implemented yet",
+    503: "Service not ready",
 }
 
 

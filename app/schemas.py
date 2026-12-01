@@ -89,3 +89,7 @@ class CheckoutRequest(BaseModel):
 class CheckoutResponse(BaseModel):
     hold_id: str
     payment_status: Literal["PENDING", "SUCCEEDED", "FAILED"]
+
+
+class HealthResponse(BaseModel):
+    status: str
