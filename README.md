@@ -17,8 +17,11 @@ Implemented:
 - A mock payment provider (`mock_provider/`) that can succeed, decline, fail temporarily or time out
 - Testing front end at `/ui/`
 
-Not implemented yet:
-- Docker image for the API, health checks, structured logs with correlation id, a conformance check against the running service.
+- Health checks `GET /health/live` and `GET /health/ready` (ready checks the database)
+- Structured JSON logs; every line carries a request id (`X-Request-ID`, taken from the request or generated, and returned in the response)
+- Retry with exponential backoff on the payment call (the stability measure)
+- Conformance check against the running service: `python -m scripts.conformance_check`
+- Dockerfile and `docker-compose.yml`
 
 ## Run it
 
@@ -44,6 +47,25 @@ python -m uvicorn mock_provider.main:app --port 9000
 The payment token sent to checkout decides what the mock provider does: `tok_ok` succeeds, `tok_declined` is declined, `tok_flaky` fails twice with 503 and then succeeds.
 
 Open http://localhost:8000/ui/ for the test console and http://localhost:8000/docs for the interactive API docs.
+
+## Run everything with Docker
+
+```bash
+cp .env.example .env     # set JWT_SECRET in it
+docker compose up --build
+```
+
+This starts PostgreSQL, the mock payment provider (port 9000) and the API (port 8000, migrations run at start). Stop the local uvicorn processes first, they use the same ports. Seed demo data once with `docker compose exec app python -m scripts.seed`.
+
+## Conformance check
+
+With the service, the mock provider and the seed data running:
+
+```bash
+python -m scripts.conformance_check
+```
+
+It calls the running service and checks every response (status code and JSON body) against `openapi.json`. It prints PASS or the first mismatch.
 
 ## Concurrency demo
 
