@@ -1,4 +1,5 @@
 import logging
+import uuid
 from contextlib import asynccontextmanager
 from pathlib import Path
 
@@ -8,11 +9,12 @@ from fastapi.openapi.utils import get_openapi
 from fastapi.responses import JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 
-from app import config, worker
-from app.api import auth, holds, reservations, sessions
+from app import config, logging_config, worker
+from app.api import auth, health, holds, reservations, sessions
 from app.db import pool
 from app.errors import DomainError
 
+logging_config.setup()
 logger = logging.getLogger("synclocker")
 
 
@@ -30,6 +32,7 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(title="SyncLocker API", version="0.1.0", lifespan=lifespan)
 
+app.include_router(health.router)
 app.include_router(auth.router)
 app.include_router(sessions.router)
 app.include_router(holds.router)
@@ -40,6 +43,17 @@ app.mount("/ui", StaticFiles(directory=Path(__file__).parent / "static", html=Tr
 @app.get("/", include_in_schema=False)
 def root():
     return RedirectResponse("/ui/")
+
+
+@app.middleware("http")
+async def correlation_id(request: Request, call_next):
+    """Give every request an id (or keep the caller's X-Request-ID), put it in every log line and in the response."""
+    request_id = (request.headers.get("X-Request-ID") or uuid.uuid4().hex[:12])[:64]
+    logging_config.request_id_var.set(request_id)
+    response = await call_next(request)
+    response.headers["X-Request-ID"] = request_id
+    logger.info("%s %s -> %s", request.method, request.url.path, response.status_code)
+    return response
 
 
 def _error(status: int, code: str, message: str) -> JSONResponse:
